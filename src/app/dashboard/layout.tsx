@@ -28,8 +28,8 @@ import { UserNav } from "@/components/user-nav";
 
 const menuItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/dashboard/query", label: "Legal Query", icon: Search },
-  { href: "/dashboard/drafting", label: "Doc Drafting", icon: FileText },
+  { href: "/dashboard/query", label: "Lexora Query", icon: Search },
+  { href: "/dashboard/drafting", label: "Lexora Drafts", icon: FileText },
   { href: "/dashboard/updates", label: "Case Updates", icon: Newspaper },
   { href: "/dashboard/find-lawyer", label: "Find a Lawyer", icon: Users },
 ];
@@ -42,14 +42,15 @@ export default function DashboardLayout({
   const pathname = usePathname();
 
   const getPageTitle = () => {
-    for (const item of menuItems) {
-      if (pathname.startsWith(item.href) && item.href !== '/dashboard') {
-        if(pathname === item.href) return item.label;
-        // For dynamic routes like /drafting/[slug]
-        if(pathname.startsWith(item.href + '/')) return item.label;
-      }
-    }
-    return 'Dashboard';
+    // Exact match for dashboard
+    if (pathname === '/dashboard') return 'Dashboard';
+
+    // Find the best match from menu items
+    const activeItem = menuItems
+      .filter(item => item.href !== '/dashboard') // Exclude dashboard from prefix matching
+      .find(item => pathname.startsWith(item.href));
+
+    return activeItem ? activeItem.label : 'Dashboard';
   }
 
   return (
@@ -64,7 +65,7 @@ export default function DashboardLayout({
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton
                   asChild
-                  isActive={pathname.startsWith(item.href)}
+                  isActive={pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard')}
                   tooltip={item.label}
                 >
                   <Link href={item.href}>

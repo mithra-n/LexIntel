@@ -3,7 +3,7 @@ import { Providers } from "@/components/providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "LexIntel",
+  title: "Lexora",
   description: "Digital Legal Assistance Platform",
 };
 

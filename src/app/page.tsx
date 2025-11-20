@@ -58,7 +58,7 @@ export default function LandingPage() {
           <div className="flex max-w-[980px] flex-col items-start gap-2">
             <h1 className="text-3xl font-extrabold leading-tight tracking-tighter md:text-5xl lg:text-6xl font-headline">
               Simplify Your Legal Journey with{" "}
-              <span className="text-primary">LexIntel</span>
+              <span className="text-primary">Lexora</span>
             </h1>
             <p className="max-w-[700px] text-lg text-muted-foreground">
               Your all-in-one platform for legal information, document drafting,
@@ -123,7 +123,7 @@ export default function LandingPage() {
           <div className="flex flex-col items-center gap-4 px-8 md:flex-row md:gap-2 md:px-0">
             <Logo />
             <p className="text-center text-sm leading-loose md:text-left">
-              Built for clarity in law. © {new Date().getFullYear()} LexIntel.
+              Built for clarity in law. © {new Date().getFullYear()} Lexora.
             </p>
           </div>
         </div>
