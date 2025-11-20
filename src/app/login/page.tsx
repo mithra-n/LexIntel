@@ -1,62 +1,95 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Logo } from "@/components/logo";
-import { useAuth, useUser } from "@/firebase";
-import { initiateEmailSignIn } from "@/firebase/non-blocking-login";
-import { useState, useEffect } from "react";
-import { useToast } from "@/hooks/use-toast";
-import { LoaderCircle } from "lucide-react";
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Logo } from '@/components/logo';
+import { useAuth, useUser } from '@/firebase';
+import { initiateEmailSignIn } from '@/firebase/non-blocking-login';
+import { useState, useEffect } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import { LoaderCircle } from 'lucide-react';
+import { onAuthStateChanged, AuthError } from 'firebase/auth';
 
 export default function LoginPage() {
   const router = useRouter();
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
   const { toast } = useToast();
-  const [email, setEmail] = useState("eagle@lexintel.com");
-  const [password, setPassword] = useState("password");
+  const [email, setEmail] = useState('eagle@lexintel.com');
+  const [password, setPassword] = useState('password');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     // If the user data is loaded and the user object exists, redirect.
     if (!isUserLoading && user) {
-      router.push("/dashboard");
+      router.push('/dashboard');
     }
   }, [user, isUserLoading, router]);
 
+  useEffect(() => {
+    if (!auth) return;
+
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setIsSubmitting(false); // Stop submitting once auth state is confirmed
+      if (user) {
+        toast({
+          title: 'Login Successful!',
+          description: 'Redirecting to your dashboard.',
+        });
+        router.push('/dashboard');
+      }
+    }, (error) => {
+      setIsSubmitting(false);
+      const authError = error as AuthError;
+      if (authError.code === 'auth/invalid-credential' || authError.code === 'auth/user-not-found' || authError.code === 'auth/wrong-password') {
+        toast({
+          variant: 'destructive',
+          title: 'Login Failed',
+          description: 'Invalid email or password. Please try again or sign up.',
+        });
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'An Error Occurred',
+          description: authError.message,
+        });
+      }
+    });
+
+    return () => unsubscribe();
+  }, [auth, router, toast]);
+
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!auth) return;
+    if (!auth) {
+       toast({
+          variant: "destructive",
+          title: "Authentication service is not available.",
+        });
+      return;
+    }
 
     setIsSubmitting(true);
     initiateEmailSignIn(auth, email, password);
-    toast({
-      title: "Logging In...",
-      description: "Please wait while we log you in.",
-    });
-
-    // Note: Redirection is now handled by the useEffect hook,
-    // which listens for auth state changes.
   };
 
-  // Show a loading state for the whole page while the initial auth check is happening.
-  if (isUserLoading) {
+  if (isUserLoading || user) {
     return (
-       <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40 p-4">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40 p-4">
         <LoaderCircle className="h-12 w-12 animate-spin text-primary" />
-       </div>
-    )
+        <p className="mt-4 text-muted-foreground">Loading...</p>
+      </div>
+    );
   }
 
   return (
@@ -114,7 +147,7 @@ export default function LoginPage() {
             </div>
           </form>
           <div className="mt-4 text-center text-sm">
-            Don&apos;t have an account?{" "}
+            Don&apos;t have an account?{' '}
             <Link href="/register" className="underline">
               Sign up
             </Link>
