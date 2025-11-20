@@ -5,7 +5,6 @@
  * - legalQuery - A function that handles the legal query process.
  */
 import { ai } from '@/ai/genkit';
-import { gemini15Flash } from '@genkit-ai/google-genai';
 import { z } from 'zod';
 
 const LegalQueryInputSchema = z.object({
@@ -28,7 +27,7 @@ const prompt = ai.definePrompt({
   name: 'legalQueryPrompt',
   input: { schema: LegalQueryInputSchema },
   output: { schema: LegalQueryOutputSchema },
-  model: gemini15Flash,
+  model: 'googleai/gemini-1.5-flash',
   config: {
     maxOutputTokens: 2048,
     temperature: 0.3,
