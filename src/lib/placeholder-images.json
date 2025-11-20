@@ -2,9 +2,9 @@
   "placeholderImages": [
     {
       "id": "landing-hero",
-      "description": "The Supreme Court of India building.",
-      "imageUrl": "https://images.unsplash.com/photo-1608611995743-03c15f92f255?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzdXByZW1lJTIwY291cnQlMjBvZiUyMGluZGlhfGVufDB8fHx8MTc2NDA0Mzc5M3ww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "supreme court india"
+      "description": "A gavel and law books on a desk, representing the legal profession.",
+      "imageUrl": "https://images.unsplash.com/photo-1589216532372-1c2a36790049?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxnYXZlbCUyMGxhdyUyMGJvb2tzfGVufDB8fHx8MTc2NDA0Mzk0OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "gavel law books"
     },
     {
       "id": "user-avatar",
@@ -45,7 +45,7 @@
     {
       "id": "lawyer-3",
       "description": "Avatar for lawyer Priya Singh.",
-      "imageUrl": "https://images.unsplash.com/photo-1557053908-4793c484d06f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHx3b21hbiUyMHBvcnRyYWl0fGVufDB8fHx8MTc2MzUzOTkzOHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1557053908-4793c484d06f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHx3b21hbiUyMHBvcnRyYWl0fGVufDB8fHx8fDE3NjM1Mzk5Mzh8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "woman portrait"
     },
     {
