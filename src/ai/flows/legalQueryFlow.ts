@@ -5,6 +5,7 @@
  * - legalQuery - A function that handles the legal query process.
  */
 import { ai } from '@/ai/genkit';
+import { gemini15Flash } from 'genkitx-googleai';
 import { z } from 'zod';
 
 const LegalQueryInputSchema = z.object({
@@ -27,6 +28,11 @@ const prompt = ai.definePrompt({
   name: 'legalQueryPrompt',
   input: { schema: LegalQueryInputSchema },
   output: { schema: LegalQueryOutputSchema },
+  model: gemini15Flash,
+  config: {
+    maxOutputTokens: 2048,
+    temperature: 0.3,
+  },
   prompt: `You are an expert legal assistant named IntelGPT. Your role is to provide clear, accurate, and easy-to-understand explanations for legal questions.
 
 The user has asked the following question: {{{query}}}
