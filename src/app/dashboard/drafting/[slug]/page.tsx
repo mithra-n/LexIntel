@@ -45,11 +45,18 @@ export default function DocumentEditorPage({ params }: { params: { slug: string 
   }
   
   const handleDownload = () => {
+    // In a real app, you would use a library like jsPDF or html2pdf
+    // to generate a PDF from the preview content.
     toast({
       title: "Download Started",
       description: "In a real app, a PDF would be generated for download.",
     })
   }
+
+  const generatePreview = () => {
+    if (!template) return "";
+    return template.template(formData);
+  };
 
   if (!template) {
     return <div>Loading...</div>; // Or a skeleton loader
@@ -60,7 +67,7 @@ export default function DocumentEditorPage({ params }: { params: { slug: string 
       <Card>
         <CardHeader>
           <CardTitle>{template.name}</CardTitle>
-          <CardDescription>Fill in the details below.</CardDescription>
+          <CardDescription>Fill in the details below to generate your document.</CardDescription>
         </CardHeader>
         <CardContent>
           <form className="grid gap-4">
@@ -99,12 +106,12 @@ export default function DocumentEditorPage({ params }: { params: { slug: string 
       
       <Card className="sticky top-20">
         <CardHeader>
-          <CardTitle>Preview</CardTitle>
+          <CardTitle>Live Preview</CardTitle>
           <CardDescription>This is how your document will appear.</CardDescription>
         </CardHeader>
         <CardContent>
-            <div className="prose dark:prose-invert max-w-none p-4 border rounded-lg min-h-[400px]"
-                 dangerouslySetInnerHTML={{ __html: template.template(formData) }}
+            <div className="prose dark:prose-invert max-w-none p-4 border rounded-lg min-h-[400px] bg-muted/30"
+                 dangerouslySetInnerHTML={{ __html: generatePreview() }}
             />
         </CardContent>
       </Card>

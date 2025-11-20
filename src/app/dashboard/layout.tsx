@@ -28,7 +28,7 @@ import { UserNav } from "@/components/user-nav";
 
 const menuItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/dashboard/query", label: "Lexora Query", icon: Search },
+  { href: "/dashboard/query", label: "IntelGPT", icon: Search },
   { href: "/dashboard/drafting", label: "Lexora Drafts", icon: FileText },
   { href: "/dashboard/updates", label: "Case Updates", icon: Newspaper },
   { href: "/dashboard/find-lawyer", label: "Find a Lawyer", icon: Users },

@@ -27,7 +27,7 @@ const prompt = ai.definePrompt({
   name: 'legalQueryPrompt',
   input: { schema: LegalQueryInputSchema },
   output: { schema: LegalQueryOutputSchema },
-  prompt: `You are an expert legal assistant named Lexora. Your role is to provide clear, accurate, and easy-to-understand explanations for legal questions.
+  prompt: `You are an expert legal assistant named IntelGPT. Your role is to provide clear, accurate, and easy-to-understand explanations for legal questions.
 
 The user has asked the following question: {{{query}}}
 

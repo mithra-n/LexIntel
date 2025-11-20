@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 
 const featureCards = [
   {
-    title: 'Lexora Query',
+    title: 'IntelGPT',
     description: 'Understand complex laws with AI.',
     href: '/dashboard/query',
     icon: <Gavel className="h-10 w-10" />,
@@ -29,7 +29,7 @@ export default function DashboardPage() {
   return (
     <div className="flex flex-col items-center justify-center h-full text-center">
       <div className="flex flex-col gap-2 mb-12">
-        <h1 className="text-4xl font-bold font-headline">Welcome to Lexora</h1>
+        <h1 className="text-4xl font-bold font-headline">Welcome to LexIntel</h1>
         <p className="text-muted-foreground text-lg">How can I help you today?</p>
       </div>
       

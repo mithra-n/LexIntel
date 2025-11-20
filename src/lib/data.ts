@@ -20,8 +20,11 @@ export const documentTemplates: DocumentTemplate[] = [
     ],
     template: (data) => `
       <h2 class="text-xl font-bold mb-4 text-center">Rental Agreement</h2>
-      <p class="mb-4">This agreement is made on ${new Date().toLocaleDateString()} between <strong>${data.landlordName || "[Landlord Name]"}</strong> (Landlord) and <strong>${data.tenantName || "[Tenant Name]"}</strong> (Tenant).</p>
-      <p>Your legal document content will be generated here.</p>
+      <p class="mb-4">This rental agreement is made on ${new Date().toLocaleDateString()} between <strong>${data.landlordName || "[Landlord Name]"}</strong> (Landlord) and <strong>${data.tenantName || "[Tenant Name]"}</strong> (Tenant).</p>
+      <p>The property is located at: <strong>${data.propertyAddress || "[Property Address]"}</strong>.</p>
+      <p>The monthly rent is <strong>$${data.rentAmount || "[Rent Amount]"}</strong>, and the lease starts on <strong>${data.leaseStartDate || "[Lease Start Date]"}</strong>.</p>
+      <br />
+      <p><i>Your custom legal document content will appear here based on the form.</i></p>
     `,
   },
   {

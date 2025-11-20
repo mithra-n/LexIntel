@@ -3,8 +3,8 @@ import { Providers } from "@/components/providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Lexora",
-  description: "Digital Legal Assistance Platform",
+  title: "LexIntel",
+  description: "Your AI-powered legal assistant",
 };
 
 export default function RootLayout({

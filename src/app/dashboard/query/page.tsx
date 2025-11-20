@@ -84,7 +84,7 @@ export default function QueryPage() {
                 <div className="p-4 bg-muted rounded-full">
                   <Search className="h-12 w-12 text-muted-foreground" />
                 </div>
-                <h3 className="mt-4 text-lg font-semibold">Lexora Query System</h3>
+                <h3 className="mt-4 text-lg font-semibold">IntelGPT</h3>
                 <p className="text-muted-foreground">
                   Ask a question to get a simplified legal explanation.
                 </p>

@@ -15,7 +15,7 @@ export default function DraftingPage() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-3xl font-bold font-headline">Document Drafting</h1>
+        <h1 className="text-3xl font-bold font-headline">Lexora Drafts</h1>
         <p className="text-muted-foreground">Select a template to begin drafting your legal document.</p>
       </div>
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

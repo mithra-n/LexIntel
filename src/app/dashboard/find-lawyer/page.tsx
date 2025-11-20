@@ -1,33 +1,82 @@
+"use client";
+
 import Image from "next/image";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Search, MapPin, Star } from "lucide-react";
-import { lawyers } from "@/lib/data";
+import { Search, MapPin, Star, LoaderCircle } from "lucide-react";
+import { lawyers, Lawyer } from "@/lib/data";
 import placeholderImages from "@/lib/placeholder-images.json";
+import { useToast } from "@/hooks/use-toast";
 
 const mapImage = placeholderImages.placeholderImages.find(p => p.id === 'map-placeholder');
 
 export default function FindLawyerPage() {
+    const { toast } = useToast();
+    const [location, setLocation] = useState("Mumbai, MH");
+    const [loadingLocation, setLoadingLocation] = useState(false);
 
     const getLawyerAvatar = (avatarId: string) => {
         return placeholderImages.placeholderImages.find(p => p.id === avatarId);
     }
 
+    const handleGetLocation = () => {
+        setLoadingLocation(true);
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    // In a real app, you'd use a reverse geocoding API
+                    // For now, we'll just simulate a location change
+                    toast({
+                        title: "Location Found!",
+                        description: "Displaying lawyers near you."
+                    });
+                    setLocation("Your Location");
+                    setLoadingLocation(false);
+                },
+                (error) => {
+                    console.error("Geolocation error:", error);
+                    toast({
+                        variant: "destructive",
+                        title: "Could not get location",
+                        description: "Please ensure location services are enabled."
+                    });
+                    setLoadingLocation(false);
+                }
+            );
+        } else {
+            toast({
+                variant: "destructive",
+                title: "Geolocation not supported",
+                description: "Your browser does not support geolocation."
+            });
+            setLoadingLocation(false);
+        }
+    };
+
   return (
     <div className="grid lg:grid-cols-3 gap-6 h-full">
       <div className="lg:col-span-1 flex flex-col gap-6">
-        <form className="flex w-full items-center space-x-2">
-            <Input type="search" placeholder="Enter your location..." />
+        <div className="flex w-full items-center space-x-2">
+            <Input type="search" placeholder="Enter specialty or name..." />
             <Button type="submit" size="icon" aria-label="Search">
                 <Search className="h-4 w-4" />
             </Button>
-        </form>
+        </div>
+         <Button onClick={handleGetLocation} disabled={loadingLocation}>
+            {loadingLocation ? (
+                <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+                <MapPin className="mr-2 h-4 w-4" />
+            )}
+            Use My Current Location
+        </Button>
         <Card className="flex-1">
             <CardHeader>
                 <CardTitle>Lawyers Near You</CardTitle>
-                <CardDescription>Based on your location: Mumbai, MH</CardDescription>
+                <CardDescription>Based on your location: {location}</CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="space-y-4">
@@ -63,7 +112,7 @@ export default function FindLawyerPage() {
                     <div className="relative w-full h-full min-h-[400px] lg:min-h-0 rounded-md overflow-hidden">
                         <Image src={mapImage.imageUrl} alt="Map" fill className="object-cover" data-ai-hint={mapImage.imageHint} />
                         <div className="absolute top-4 left-4 bg-background/80 p-2 rounded-md">
-                            <p className="font-semibold flex items-center gap-1"><MapPin className="h-4 w-4" /> Mumbai, MH</p>
+                            <p className="font-semibold flex items-center gap-1"><MapPin className="h-4 w-4" /> {location}</p>
                         </div>
                     </div>
                 )}
