@@ -20,9 +20,10 @@ export default function QueryPage() {
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!query.trim()) return;
-
+    
+    // Update history immediately
     if (!history.includes(query)) {
-        setHistory([query, ...history]);
+        setHistory(prevHistory => [query, ...prevHistory]);
     }
     
     setIsLoading(true);
@@ -107,7 +108,7 @@ export default function QueryPage() {
                     <Button variant="ghost" className="w-full justify-start text-left h-auto whitespace-normal" onClick={() => setQuery(item)}>
                       {item}
                     </Button>
-                    <Separator className="mt-2" />
+                    {index < history.length -1 && <Separator className="mt-2" />}
                   </li>
                 ))}
               </ul>

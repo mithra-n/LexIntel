@@ -14,11 +14,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/logo';
 import { useAuth, useUser } from '@/firebase';
-import { initiateEmailSignIn } from '@/firebase/non-blocking-login';
+import { signInWithEmailAndPassword, AuthError } from 'firebase/auth';
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { LoaderCircle } from 'lucide-react';
-import { onAuthStateChanged, AuthError } from 'firebase/auth';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -36,37 +35,8 @@ export default function LoginPage() {
     }
   }, [user, isUserLoading, router]);
 
-  useEffect(() => {
-    if (!auth) return;
 
-    // This handles the redirect AFTER a successful login. The component that
-    // calls initiateEmailSignIn doesn't know when the auth state will change,
-    // so we listen for it here globally.
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setIsSubmitting(false); // Stop submitting once auth state is confirmed
-      if (user) {
-        toast({
-          title: 'Login Successful!',
-          description: 'Redirecting to your dashboard.',
-        });
-        router.push('/dashboard');
-      }
-    }, (error) => {
-      // This error callback in onAuthStateChanged is for listener setup errors, not for sign-in failures.
-      // Sign-in errors are caught in the component. We still handle it defensively.
-      setIsSubmitting(false);
-      const authError = error as AuthError;
-      toast({
-          variant: 'destructive',
-          title: 'An Unexpected Error Occurred',
-          description: authError.message,
-      });
-    });
-
-    return () => unsubscribe();
-  }, [auth, router, toast]);
-
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!auth) {
        toast({
@@ -77,28 +47,32 @@ export default function LoginPage() {
     }
 
     setIsSubmitting(true);
-    // We pass a callback to handle the specific login error
-    initiateEmailSignIn(auth, email, password, (error) => {
-        setIsSubmitting(false);
-        if (error) {
-            const authError = error as AuthError;
-            if (authError.code === 'auth/invalid-credential' || authError.code === 'auth/user-not-found' || authError.code === 'auth/wrong-password') {
-                toast({
-                  variant: 'destructive',
-                  title: 'Login Failed',
-                  description: 'Invalid email or password. Please try again or sign up.',
-                });
-            } else {
-                toast({
-                  variant: 'destructive',
-                  title: 'An Error Occurred',
-                  description: authError.message,
-                });
-            }
+    try {
+        await signInWithEmailAndPassword(auth, email, password);
+        toast({
+            title: 'Login Successful!',
+            description: 'Redirecting to your dashboard.',
+        });
+        router.push('/dashboard');
+    } catch (error) {
+        const authError = error as AuthError;
+        let description = 'An unknown error occurred. Please try again.';
+        if (authError.code === 'auth/invalid-credential' || authError.code === 'auth/user-not-found' || authError.code === 'auth/wrong-password') {
+            description = 'Invalid email or password. Please try again or sign up.';
+        } else {
+            description = authError.message;
         }
-    });
+        toast({
+            variant: 'destructive',
+            title: 'Login Failed',
+            description: description,
+        });
+    } finally {
+        setIsSubmitting(false);
+    }
   };
 
+  // If we are still checking for a user or the user is already logged in, show a loading screen.
   if (isUserLoading || user) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40 p-4">
@@ -107,6 +81,7 @@ export default function LoginPage() {
       </div>
     );
   }
+
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40 p-4">

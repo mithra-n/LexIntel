@@ -14,11 +14,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/logo";
 import { useAuth } from "@/firebase";
-import { initiateEmailSignUp } from "@/firebase/non-blocking-login";
+import { createUserWithEmailAndPassword, updateProfile, AuthError } from "firebase/auth";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { LoaderCircle } from "lucide-react";
-import { AuthError } from "firebase/auth";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -46,12 +45,22 @@ export default function RegisterPage() {
     });
 
     try {
-      await initiateEmailSignUp(auth, email, password, fullName);
+      // 1. Create the user
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      
+      // 2. Update the profile with the full name
+      // This is the critical step that needs to complete before redirecting
+      await updateProfile(userCredential.user, { displayName: fullName });
+      
+      // 3. Now that profile is updated, show success and redirect
       toast({
         title: "Account Created!",
         description: "Redirecting to your dashboard.",
       });
-      router.push("/dashboard");
+      
+      // Using router.replace to avoid the user going back to the register page
+      router.replace("/dashboard");
+
     } catch (error) {
       const authError = error as AuthError;
       let description = "An unknown error occurred. Please try again.";
@@ -66,7 +75,11 @@ export default function RegisterPage() {
         description: description
       });
     } finally {
-        setIsSubmitting(false);
+        // Only set submitting to false if there was an error. 
+        // On success, we are redirecting away anyway.
+        if (!isSubmitting) {
+          setIsSubmitting(false);
+        }
     }
   };
 
