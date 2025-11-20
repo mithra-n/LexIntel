@@ -1,8 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Gavel, FileText, Newspaper, Users, ArrowRight } from "lucide-react";
+import { Gavel, ArrowRight } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import placeholderImages from "@/lib/placeholder-images.json";
@@ -10,29 +9,6 @@ import placeholderImages from "@/lib/placeholder-images.json";
 const heroImage = placeholderImages.placeholderImages.find(
   (p) => p.id === "landing-hero"
 );
-
-const features = [
-  {
-    icon: Gavel,
-    title: "IntelGPT",
-    description: "Get simplified explanations for complex legal topics instantly.",
-  },
-  {
-    icon: FileText,
-    title: "Lexora Drafts",
-    description: "Generate standard legal documents using guided templates.",
-  },
-  {
-    icon: Newspaper,
-    title: "Live Law Feed",
-    description: "Stay updated with the latest legal news, acts, and judgments.",
-  },
-  {
-    icon: Users,
-    title: "Find a Lawyer",
-    description: "Connect with legal professionals in your vicinity.",
-  },
-];
 
 export default function LandingPage() {
   return (
@@ -54,7 +30,7 @@ export default function LandingPage() {
         </div>
       </header>
       <main className="flex-1">
-        <section className="relative w-full h-[50vh] min-h-[300px] md:min-h-[400px]">
+        <section className="relative w-full h-[calc(100vh-3.5rem)]">
           {heroImage && (
               <Image
                 src={heroImage.imageUrl}
@@ -84,34 +60,6 @@ export default function LandingPage() {
                   </Button>
                 </div>
             </div>
-          </div>
-        </section>
-
-        <section className="container py-16">
-          <div className="mb-12 text-center">
-            <h2 className="text-3xl font-bold font-headline">
-              A New Era of Legal Assistance
-            </h2>
-            <p className="text-muted-foreground">
-              Everything you need, in one professional platform.
-            </p>
-          </div>
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {features.map((feature) => (
-              <Card key={feature.title} className="text-center hover:border-primary transition-colors">
-                <CardHeader>
-                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
-                    <feature.icon className="h-8 w-8" />
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <h3 className="mb-2 text-xl font-bold">{feature.title}</h3>
-                  <p className="text-muted-foreground">
-                    {feature.description}
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
           </div>
         </section>
       </main>
