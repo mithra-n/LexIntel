@@ -5,7 +5,8 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   updateProfile,
-  AuthError
+  AuthError,
+  UserCredential
 } from 'firebase/auth';
 
 type AuthCallback = (error?: AuthError) => void;
@@ -22,30 +23,13 @@ export function initiateAnonymousSignIn(authInstance: Auth, callback: AuthCallba
   });
 }
 
-/** Initiate email/password sign-up (non-blocking). */
-export function initiateEmailSignUp(authInstance: Auth, email: string, password: string, displayName: string, callback: AuthCallback): void {
-  createUserWithEmailAndPassword(authInstance, email, password)
-  .then((userCredential) => {
-    // Once user is created, update their profile with the displayName
-    if (userCredential.user) {
-      updateProfile(userCredential.user, { displayName })
-        .then(() => {
-            // Profile updated successfully
-            callback();
-        })
-        .catch((error: AuthError) => {
-            // This is an error in updating the profile, not creating the user
-            console.error("Profile update error:", error);
-            callback(error);
-        });
-    } else {
-        callback(); // Proceed even if user object is not available for profile update
-    }
-  })
-  .catch((error: AuthError) => {
-    console.error("Sign-up error:", error);
-    callback(error); // Pass the error back to the component
-  });
+/** Initiate email/password sign-up and returns a promise. */
+export async function initiateEmailSignUp(authInstance: Auth, email: string, password: string, displayName: string): Promise<UserCredential> {
+  const userCredential = await createUserWithEmailAndPassword(authInstance, email, password);
+  if (userCredential.user) {
+    await updateProfile(userCredential.user, { displayName });
+  }
+  return userCredential;
 }
 
 
@@ -56,7 +40,7 @@ export function initiateEmailSignIn(authInstance: Auth, email: string, password:
         callback();
     })
     .catch((error: AuthError) => {
-        console.error("Sign-in error:", error);
+        // The calling component will handle the error toast.
         callback(error);
   });
 }
