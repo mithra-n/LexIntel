@@ -21,11 +21,12 @@ export default function QueryPage() {
     e.preventDefault();
     if (!query.trim()) return;
 
-    setIsLoading(true);
-    setResult("");
     if (!history.includes(query)) {
         setHistory([query, ...history]);
     }
+    
+    setIsLoading(true);
+    setResult("");
 
     try {
       const response = await legalQuery(query);
@@ -103,7 +104,7 @@ export default function QueryPage() {
               <ul className="space-y-2">
                 {history.map((item, index) => (
                   <li key={index}>
-                    <Button variant="ghost" className="w-full justify-start text-left h-auto" onClick={() => setQuery(item)}>
+                    <Button variant="ghost" className="w-full justify-start text-left h-auto whitespace-normal" onClick={() => setQuery(item)}>
                       {item}
                     </Button>
                     <Separator className="mt-2" />
