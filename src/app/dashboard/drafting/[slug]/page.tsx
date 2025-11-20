@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import { documentTemplates, DocumentTemplate } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -11,22 +11,25 @@ import { Textarea } from "@/components/ui/textarea";
 import { Download, Save } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-export default function DocumentEditorPage({ params }: { params: { slug: string } }) {
+export default function DocumentEditorPage() {
+  const params = useParams();
   const { toast } = useToast();
   const [template, setTemplate] = useState<DocumentTemplate | null>(null);
   const [formData, setFormData] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    const foundTemplate = documentTemplates.find(t => t.slug === params.slug);
-    if (foundTemplate) {
-      setTemplate(foundTemplate);
-      const initialData = foundTemplate.fields.reduce((acc, field) => {
-        acc[field.id] = "";
-        return acc;
-      }, {} as Record<string, string>);
-      setFormData(initialData);
-    } else {
-      notFound();
+    if (typeof params.slug === 'string') {
+      const foundTemplate = documentTemplates.find(t => t.slug === params.slug);
+      if (foundTemplate) {
+        setTemplate(foundTemplate);
+        const initialData = foundTemplate.fields.reduce((acc, field) => {
+          acc[field.id] = "";
+          return acc;
+        }, {} as Record<string, string>);
+        setFormData(initialData);
+      } else {
+        notFound();
+      }
     }
   }, [params.slug]);
 
