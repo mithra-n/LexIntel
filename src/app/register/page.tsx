@@ -24,9 +24,9 @@ export default function RegisterPage() {
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
   const { toast } = useToast();
-  const [email, setEmail] = useState("eagle@lexintel.com");
+  const [email, setEmail] = useState("poorani@lexintel.com");
   const [password, setPassword] = useState("password");
-  const [fullName, setFullName] = useState("Legal Eagle");
+  const [fullName, setFullName] = useState("Poorani");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -40,7 +40,7 @@ export default function RegisterPage() {
     if (!auth) return;
 
     setIsSubmitting(true);
-    initiateEmailSignUp(auth, email, password);
+    initiateEmailSignUp(auth, email, password, fullName);
     toast({
         title: "Creating Account...",
         description: "Please wait while we set things up for you.",
@@ -75,7 +75,7 @@ export default function RegisterPage() {
                 <Label htmlFor="full-name">Full name</Label>
                 <Input
                   id="full-name"
-                  placeholder="Legal Eagle"
+                  placeholder="Poorani"
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
