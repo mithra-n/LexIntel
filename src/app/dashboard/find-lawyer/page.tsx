@@ -18,6 +18,30 @@ export default function FindLawyerPage() {
     const { toast } = useToast();
     const [location, setLocation] = useState("Mumbai, MH");
     const [loadingLocation, setLoadingLocation] = useState(false);
+    const [displayedLawyers, setDisplayedLawyers] = useState<Lawyer[]>([]);
+    const [searchTerm, setSearchTerm] = useState("");
+
+    useEffect(() => {
+        // Initial filter on page load
+        filterLawyers(location, searchTerm);
+    }, [location, searchTerm]);
+
+    const filterLawyers = (currentLocation: string, term: string) => {
+        const city = currentLocation.split(',')[0].trim();
+        let filtered = lawyers.filter(lawyer => 
+            lawyer.location.toLowerCase().includes(city.toLowerCase())
+        );
+
+        if (term) {
+            filtered = filtered.filter(lawyer => 
+                lawyer.name.toLowerCase().includes(term.toLowerCase()) ||
+                lawyer.specialty.toLowerCase().includes(term.toLowerCase())
+            );
+        }
+        
+        setDisplayedLawyers(filtered);
+    }
+
 
     const getLawyerAvatar = (avatarId: string) => {
         return placeholderImages.placeholderImages.find(p => p.id === avatarId);
@@ -28,8 +52,6 @@ export default function FindLawyerPage() {
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (position) => {
-                    // In a real app, you'd use a reverse geocoding API to get the city from coordinates.
-                    // For this demo, we'll simulate finding a location in Tamil Nadu as requested.
                     const simulatedLocation = "Chennai, TN";
                     toast({
                         title: "Location Found!",
@@ -57,16 +79,26 @@ export default function FindLawyerPage() {
             setLoadingLocation(false);
         }
     };
+    
+    const handleSearch = (e: React.FormEvent) => {
+        e.preventDefault();
+        filterLawyers(location, searchTerm);
+    }
 
   return (
     <div className="grid lg:grid-cols-3 gap-6 h-full">
       <div className="lg:col-span-1 flex flex-col gap-6">
-        <div className="flex w-full items-center space-x-2">
-            <Input type="search" placeholder="Enter specialty or name..." />
+        <form onSubmit={handleSearch} className="flex w-full items-center space-x-2">
+            <Input 
+                type="search" 
+                placeholder="Enter specialty or name..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+            />
             <Button type="submit" size="icon" aria-label="Search">
                 <Search className="h-4 w-4" />
             </Button>
-        </div>
+        </form>
          <Button onClick={handleGetLocation} disabled={loadingLocation}>
             {loadingLocation ? (
                 <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
@@ -82,7 +114,7 @@ export default function FindLawyerPage() {
             </CardHeader>
             <CardContent>
                 <div className="space-y-4">
-                    {lawyers.map(lawyer => {
+                    {displayedLawyers.length > 0 ? displayedLawyers.map(lawyer => {
                         const avatar = getLawyerAvatar(lawyer.avatarId);
                         return (
                             <div key={lawyer.id} className="flex items-center gap-4">
@@ -104,7 +136,9 @@ export default function FindLawyerPage() {
                                 </Button>
                             </div>
                         )
-                    })}
+                    }) : (
+                        <p className="text-sm text-muted-foreground text-center">No lawyers found for your current location.</p>
+                    )}
                 </div>
             </CardContent>
         </Card>

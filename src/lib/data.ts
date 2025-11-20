@@ -104,4 +104,5 @@ export const lawyers: Lawyer[] = [
     { id: "2", name: "Rohan Gupta", specialty: "Corporate Law", location: "Delhi, DL", avatarId: "lawyer-2", rating: 4.8 },
     { id: "3", name: "Priya Singh", specialty: "Criminal Defense", location: "Bengaluru, KA", avatarId: "lawyer-3", rating: 4.9 },
     { id: "4", name: "Vikram Reddy", specialty: "Real Estate Law", location: "Hyderabad, TS", avatarId: "lawyer-4", rating: 4.7 },
+    { id: "5", name: "Suresh Kumar", specialty: "Cyber Law", location: "Chennai, TN", avatarId: "lawyer-2", rating: 4.8 },
 ];

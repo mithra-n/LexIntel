@@ -41,10 +41,10 @@ export default function LandingPage() {
                 priority
               />
           )}
-          <div className="absolute inset-0 bg-black/50" />
-          <div className="relative container h-full grid items-center">
-            <div className="flex max-w-[980px] flex-col items-start gap-2 text-white">
-              <h1 className="text-3xl font-extrabold leading-tight tracking-tighter md:text-5xl lg:text-6xl font-headline">
+          <div className="absolute inset-0 bg-black/60" />
+          <div className="relative container h-full grid place-items-center text-center">
+            <div className="flex max-w-[980px] flex-col items-center gap-4 text-white">
+              <h1 className="text-4xl font-extrabold leading-tight tracking-tighter md:text-5xl lg:text-6xl font-headline">
                 Simplify Your Legal Journey with{" "}
                 <span className="text-primary">LexIntel</span>
               </h1>
