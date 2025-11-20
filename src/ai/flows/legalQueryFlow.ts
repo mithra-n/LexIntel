@@ -5,7 +5,7 @@
  * - legalQuery - A function that handles the legal query process.
  */
 import { ai } from '@/ai/genkit';
-import { gemini15Flash } from 'genkitx-googleai';
+import { gemini15Flash } from '@genkit-ai/google-genai';
 import { z } from 'zod';
 
 const LegalQueryInputSchema = z.object({
