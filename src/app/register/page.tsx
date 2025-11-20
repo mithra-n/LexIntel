@@ -18,6 +18,7 @@ import { initiateEmailSignUp } from "@/firebase/non-blocking-login";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { LoaderCircle } from "lucide-react";
+import { onAuthStateChanged, AuthError, User } from "firebase/auth";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -29,32 +30,72 @@ export default function RegisterPage() {
   const [fullName, setFullName] = useState("Poorani");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // This effect handles the final redirection once the user object is fully populated
   useEffect(() => {
-    // If the user data is loaded and the user object has been populated...
-    if (!isUserLoading && user) {
-      // And if the display name is present, the profile is updated, so we can redirect.
-      if(user.displayName) {
-        toast({
-          title: "Account Created!",
-          description: "Redirecting to your dashboard.",
-        });
-        router.push("/dashboard");
-      }
+    if (!isUserLoading && user && user.displayName) {
+      toast({
+        title: "Account Created!",
+        description: "Redirecting to your dashboard.",
+      });
+      router.push("/dashboard");
     }
   }, [user, isUserLoading, router, toast]);
+
+  // This effect listens for the initial user creation from Firebase
+  useEffect(() => {
+    if (!auth) return;
+
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser: User | null) => {
+      // Once the user is created (even before profile update), we can stop the loading spinner
+      if (firebaseUser) {
+        setIsSubmitting(false);
+      }
+    }, (error: AuthError) => {
+      // Handle any errors during the auth state listening process itself
+      setIsSubmitting(false);
+      toast({
+        variant: "destructive",
+        title: "An unexpected error occurred",
+        description: error.message,
+      });
+    });
+
+    return () => unsubscribe(); // Cleanup the listener
+  }, [auth, toast]);
+
 
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault();
     if (!auth) return;
 
     setIsSubmitting(true);
-    initiateEmailSignUp(auth, email, password, fullName);
     toast({
         title: "Creating Account...",
         description: "Please wait while we set things up for you.",
     });
+
+    // Pass an error-handling callback to the sign-up function
+    initiateEmailSignUp(auth, email, password, fullName, (error) => {
+      setIsSubmitting(false);
+      if (error) {
+        const authError = error as AuthError;
+        let description = "An unknown error occurred. Please try again.";
+        if (authError.code === 'auth/email-already-in-use') {
+          description = "This email is already in use. Please try logging in.";
+        } else if (authError.code === 'auth/weak-password') {
+          description = "The password is too weak. Please use at least 6 characters.";
+        }
+        toast({
+          variant: "destructive",
+          title: "Registration Failed",
+          description: description
+        });
+      }
+      // Success is handled by the onAuthStateChanged and subsequent useEffect hooks
+    });
   };
 
+  // Show a loading state while Firebase is checking auth or if user is logged in
   if (isUserLoading || user) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40 p-4">

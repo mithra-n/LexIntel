@@ -39,6 +39,9 @@ export default function LoginPage() {
   useEffect(() => {
     if (!auth) return;
 
+    // This handles the redirect AFTER a successful login. The component that
+    // calls initiateEmailSignIn doesn't know when the auth state will change,
+    // so we listen for it here globally.
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setIsSubmitting(false); // Stop submitting once auth state is confirmed
       if (user) {
@@ -49,21 +52,15 @@ export default function LoginPage() {
         router.push('/dashboard');
       }
     }, (error) => {
+      // This error callback in onAuthStateChanged is for listener setup errors, not for sign-in failures.
+      // Sign-in errors are caught in the component. We still handle it defensively.
       setIsSubmitting(false);
       const authError = error as AuthError;
-      if (authError.code === 'auth/invalid-credential' || authError.code === 'auth/user-not-found' || authError.code === 'auth/wrong-password') {
-        toast({
+      toast({
           variant: 'destructive',
-          title: 'Login Failed',
-          description: 'Invalid email or password. Please try again or sign up.',
-        });
-      } else {
-        toast({
-          variant: 'destructive',
-          title: 'An Error Occurred',
+          title: 'An Unexpected Error Occurred',
           description: authError.message,
-        });
-      }
+      });
     });
 
     return () => unsubscribe();
@@ -80,7 +77,26 @@ export default function LoginPage() {
     }
 
     setIsSubmitting(true);
-    initiateEmailSignIn(auth, email, password);
+    // We pass a callback to handle the specific login error
+    initiateEmailSignIn(auth, email, password, (error) => {
+        setIsSubmitting(false);
+        if (error) {
+            const authError = error as AuthError;
+            if (authError.code === 'auth/invalid-credential' || authError.code === 'auth/user-not-found' || authError.code === 'auth/wrong-password') {
+                toast({
+                  variant: 'destructive',
+                  title: 'Login Failed',
+                  description: 'Invalid email or password. Please try again or sign up.',
+                });
+            } else {
+                toast({
+                  variant: 'destructive',
+                  title: 'An Error Occurred',
+                  description: authError.message,
+                });
+            }
+        }
+    });
   };
 
   if (isUserLoading || user) {

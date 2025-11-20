@@ -39,13 +39,13 @@ export function UserNav() {
   const getInitials = (name?: string | null) => {
     if (!name) return "LE";
     const names = name.split(' ');
-    if (names.length > 1) {
+    if (names.length > 1 && names[1]) {
       return `${names[0][0]}${names[names.length - 1][0]}`.toUpperCase();
     }
     return name.substring(0, 2).toUpperCase();
   }
 
-  if (isUserLoading) {
+  if (isUserLoading || !user) {
     return <Skeleton className="h-9 w-9 rounded-full" />;
   }
 
@@ -64,9 +64,9 @@ export function UserNav() {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{user?.displayName || "Legal Eagle"}</p>
+            <p className="text-sm font-medium leading-none">{user.displayName || "Legal Eagle"}</p>
             <p className="text-xs leading-none text-muted-foreground">
-              {user?.email || "eagle@lexintel.com"}
+              {user.email || "eagle@lexintel.com"}
             </p>
           </div>
         </DropdownMenuLabel>
