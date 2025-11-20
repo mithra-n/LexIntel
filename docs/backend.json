@@ -1,0 +1,372 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the LexIntel platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "User's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "User's last name."
+        },
+        "themePreference": {
+          "type": "string",
+          "description": "User's preferred theme (e.g., light, dark).",
+          "format": "string"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "firstName",
+        "lastName"
+      ]
+    },
+    "LegalQuery": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LegalQuery",
+      "type": "object",
+      "description": "Represents a legal query submitted by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the LegalQuery entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N LegalQuery)"
+        },
+        "queryText": {
+          "type": "string",
+          "description": "The text of the legal query."
+        },
+        "explanation": {
+          "type": "string",
+          "description": "Explanation or result of the query."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the query was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "queryText",
+        "explanation",
+        "createdAt"
+      ]
+    },
+    "LegalDocumentTemplate": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LegalDocumentTemplate",
+      "type": "object",
+      "description": "Represents a template for legal documents.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the LegalDocumentTemplate entity."
+        },
+        "templateName": {
+          "type": "string",
+          "description": "Name of the document template (e.g., Affidavit, Contract)."
+        },
+        "templateContent": {
+          "type": "string",
+          "description": "The actual content of the template, possibly in a markup language."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the legal document template"
+        }
+      },
+      "required": [
+        "id",
+        "templateName",
+        "templateContent"
+      ]
+    },
+    "LegalDraft": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LegalDraft",
+      "type": "object",
+      "description": "Represents a legal document draft created by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the LegalDraft entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N LegalDraft)"
+        },
+        "templateId": {
+          "type": "string",
+          "description": "Reference to LegalDocumentTemplate. (Relationship: LegalDocumentTemplate 1:N LegalDraft)"
+        },
+        "draftContent": {
+          "type": "string",
+          "description": "The generated content of the draft document."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the draft was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "templateId",
+        "draftContent",
+        "createdAt"
+      ]
+    },
+    "LegalUpdate": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LegalUpdate",
+      "type": "object",
+      "description": "Represents a legal news update or case law update.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the LegalUpdate entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the legal update."
+        },
+        "content": {
+          "type": "string",
+          "description": "The content of the legal update."
+        },
+        "publishedAt": {
+          "type": "string",
+          "description": "Timestamp when the update was published.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "content",
+        "publishedAt"
+      ]
+    },
+    "UserLegalUpdate": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserLegalUpdate",
+      "type": "object",
+      "description": "Represents a user's saved legal news updates or case law updates. This is a many to many relationship between user and legal update",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserLegalUpdate entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User N:N LegalUpdate)"
+        },
+        "legalUpdateId": {
+          "type": "string",
+          "description": "Reference to LegalUpdate. (Relationship: User N:N LegalUpdate)"
+        },
+        "savedAt": {
+          "type": "string",
+          "description": "Timestamp when the user saved the update.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "legalUpdateId",
+        "savedAt"
+      ]
+    },
+    "Lawyer": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Lawyer",
+      "type": "object",
+      "description": "Represents a lawyer.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Lawyer entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the lawyer."
+        },
+        "contactInformation": {
+          "type": "string",
+          "description": "The contact information of the lawyer."
+        },
+        "location": {
+          "type": "string",
+          "description": "The location of the lawyer."
+        },
+        "specialty": {
+          "type": "string",
+          "description": "The specialization of the lawyer."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "contactInformation",
+        "location"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information.  Documents are secured based on the `userId` path parameter.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/legal_queries/{legalQueryId}",
+        "definition": {
+          "entityName": "LegalQuery",
+          "schema": {
+            "$ref": "#/backend/entities/LegalQuery"
+          },
+          "description": "Stores legal queries submitted by users. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user who created the query."
+            },
+            {
+              "name": "legalQueryId",
+              "description": "The unique identifier for the legal query."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/legal_document_templates/{legalDocumentTemplateId}",
+        "definition": {
+          "entityName": "LegalDocumentTemplate",
+          "schema": {
+            "$ref": "#/backend/entities/LegalDocumentTemplate"
+          },
+          "description": "Stores templates for legal documents.",
+          "params": [
+            {
+              "name": "legalDocumentTemplateId",
+              "description": "The unique identifier for the legal document template."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/legal_drafts/{legalDraftId}",
+        "definition": {
+          "entityName": "LegalDraft",
+          "schema": {
+            "$ref": "#/backend/entities/LegalDraft"
+          },
+          "description": "Stores legal document drafts created by users. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user who created the draft."
+            },
+            {
+              "name": "legalDraftId",
+              "description": "The unique identifier for the legal draft."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/legal_updates/{legalUpdateId}",
+        "definition": {
+          "entityName": "LegalUpdate",
+          "schema": {
+            "$ref": "#/backend/entities/LegalUpdate"
+          },
+          "description": "Stores legal news updates and case law updates.",
+          "params": [
+            {
+              "name": "legalUpdateId",
+              "description": "The unique identifier for the legal update."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/user_legal_updates/{userLegalUpdateId}",
+        "definition": {
+          "entityName": "UserLegalUpdate",
+          "schema": {
+            "$ref": "#/backend/entities/UserLegalUpdate"
+          },
+          "description": "Stores user's saved legal updates, creating a many-to-many relationship between users and legal updates. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "userLegalUpdateId",
+              "description": "The unique identifier for the user legal update."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/lawyers/{lawyerId}",
+        "definition": {
+          "entityName": "Lawyer",
+          "schema": {
+            "$ref": "#/backend/entities/Lawyer"
+          },
+          "description": "Stores lawyer profile information.",
+          "params": [
+            {
+              "name": "lawyerId",
+              "description": "The unique identifier for the lawyer."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to provide a secure, scalable, and maintainable backend for the LexIntel platform. The design prioritizes authorization independence by denormalizing user IDs where needed to avoid `get()` calls in security rules. It utilizes structural segregation to keep collections homogeneous in terms of security, and access modeling to enforce consistent authorization patterns. \n\nThe `/users/{userId}` collection stores user profiles.  Legal queries, drafts are stored as subcollections to their corresponding users to leverage path-based ownership, enhancing security and scalability. Legal updates are stored in a top-level `/legal_updates` collection, while the many-to-many relationship between users and legal updates is represented in `/user_legal_updates` subcollection. The Lawyer's profiles are stored in the `/lawyers` collection.\n\nThis structure supports QAPs by:\n\n1.  **Segregation:** Separating user-specific data (queries, drafts) into `/users/{userId}` subcollections ensures that listing legal queries or drafts is always scoped to a specific user, preventing unauthorized access.\n2.  **Membership Maps (Not Applicable):** The lawyer contact is a list of profiles, not requiring such.\n\nAuthorization Independence is achieved through path-based ownership. For example, LegalQuery documents store the `userId` to eliminate the need to fetch the parent user document in security rules.  Similarly, LegalDraft documents include the `userId`.\n"
+  }
+}

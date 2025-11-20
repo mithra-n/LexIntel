@@ -1,0 +1,208 @@
+/**
+ * # Firestore Security Rules
+ *
+ * ## Core Philosophy
+ * This ruleset enforces a strict user-ownership model for all personal data,
+ * ensuring users can only access information they have created. Global data, such
+ * as legal templates and updates, is read-only for all authenticated users,
+ * providing a secure-by-default posture that prevents unauthorized modification
+ * of shared resources.
+ *
+ * ## Data Structure
+ * The data is organized into two main categories:
+ * 1. User-Specific Data: All data created by and private to a user (profiles,
+ *    legal queries, drafts, saved updates) is nested within the `/users/{userId}`
+ *    collection tree. This structure leverages path-based security for clear
+ *    and efficient authorization.
+ * 2. Global Data: Shared, public-facing resources like legal document templates,
+ *    legal updates, and lawyer profiles are stored in their own top-level
+ *    collections.
+ *
+ * ## Key Security Decisions
+ * - **User Data Isolation**: A user can only access documents within their own
+ *   `/users/{userId}` path. Cross-user access is strictly forbidden.
+ * - **No User Enumeration**: Listing the top-level `/users` collection is
+ *   disallowed to protect user privacy and prevent data scraping.
+ * - **Read-Only Global Collections**: Top-level collections like `legal_updates`
+ *   and `lawyers` are readable by any authenticated user but are not writable.
+ *   This is a secure default, pending the implementation of an admin role system.
+ * - **Authenticated Access Only**: All read and write operations require a user
+ *   to be signed in. There is no public access for unauthenticated users.
+ *
+ * ## Denormalization for Authorization
+ * To ensure fast and simple security rules, user-owned documents within
+ * subcollections (e.g., `legal_queries`, `legal_drafts`) contain a denormalized
+ * `userId` field. This avoids slow and costly `get()` calls to parent documents.
+ * Rules enforce that this `userId` field is correctly set on creation and cannot
+ * be changed, guaranteeing data integrity.
+ *
+ * ## Structural Segregation
+ * User-specific content (like drafts) is stored in a private subcollection under
+ * the user's document tree. This is more secure and performant for list queries
+ * than storing private and public data in the same collection with a flag.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ----------------------------------------------------------------------
+    // Helper Functions
+    // ----------------------------------------------------------------------
+
+    /**
+     * Returns true if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Returns true if the authenticated user's UID matches the provided userId.
+     * This is the core function for validating document ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Returns true if the document being written to already exists.
+     * Used to protect against updates or deletes on non-existent documents.
+     */
+    function isExistingDoc() {
+      return resource != null;
+    }
+
+    /**
+     * Returns true for an update or delete request by the document's owner.
+     * Combines ownership check with an existence check for robustness.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && isExistingDoc();
+    }
+
+    /**
+     * Validates that the `userId` field in a new document matches the
+     * creator's UID. This enforces relational integrity on create.
+     */
+    function isCreatingOwnContent() {
+      return request.resource.data.userId == request.auth.uid;
+    }
+
+    /**
+     * Validates that a critical, immutable field (like a userId) has not been
+     * changed during an update operation.
+     */
+    function isUserIdImmutable() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+    // ----------------------------------------------------------------------
+    // Collection Rules
+    // ----------------------------------------------------------------------
+
+    /**
+     * @description A user can create their own profile, and then read, update, or delete it.
+     * @path /users/{userId}
+     * @allow (create) An authenticated user can create their own user document.
+     * @deny  (list) No user, authenticated or not, can list all users.
+     * @principle Enforces self-creation and ownership of a user's root document.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Users can manage their own legal queries.
+       * @path /users/{userId}/legal_queries/{legalQueryId}
+       * @allow (create) A user can create a legal query in their own subcollection.
+       * @deny  (get) A user cannot read another user's legal queries.
+       * @principle Restricts access to a user's own data tree and validates relational integrity.
+       */
+      match /legal_queries/{legalQueryId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isCreatingOwnContent();
+        allow update: if isExistingOwner(userId) && isUserIdImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Users can manage their own legal drafts.
+       * @path /users/{userId}/legal_drafts/{legalDraftId}
+       * @allow (list) A user can list all legal drafts they have created.
+       * @deny  (update) A user cannot update another user's legal draft.
+       * @principle Restricts access to a user's own data tree and validates relational integrity.
+       */
+      match /legal_drafts/{legalDraftId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isCreatingOwnContent();
+        allow update: if isExistingOwner(userId) && isUserIdImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Users can manage their own saved legal updates (many-to-many links).
+       * @path /users/{userId}/user_legal_updates/{userLegalUpdateId}
+       * @allow (delete) A user can delete a saved legal update from their profile.
+       * @deny  (create) A user cannot save a legal update on behalf of another user.
+       * @principle Restricts access to a user's own data tree and validates relational integrity.
+       */
+      match /user_legal_updates/{userLegalUpdateId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isCreatingOwnContent();
+        allow update: if isExistingOwner(userId) && isUserIdImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+
+    /**
+     * @description Legal document templates are publically readable by any signed-in user.
+     * @path /legal_document_templates/{legalDocumentTemplateId}
+     * @allow (get, list) Any authenticated user can read templates.
+     * @deny  (create, update, delete) No user can write to this collection.
+     * @principle Secures global data by making it read-only, pending an admin implementation.
+     */
+    match /legal_document_templates/{legalDocumentTemplateId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Legal news and updates are publically readable by any signed-in user.
+     * @path /legal_updates/{legalUpdateId}
+     * @allow (get, list) Any authenticated user can read legal news.
+     * @deny  (create, update, delete) No user can write to this collection.
+     * @principle Secures global data by making it read-only, pending an admin implementation.
+     */
+    match /legal_updates/{legalUpdateId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Lawyer profiles are publically readable by any signed-in user.
+     * @path /lawyers/{lawyerId}
+     * @allow (get, list) Any authenticated user can read lawyer profiles.
+     * @deny  (create, update, delete) No user can write to this collection.
+     * @principle Secures global data by making it read-only, pending an admin implementation.
+     */
+    match /lawyers/{lawyerId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
