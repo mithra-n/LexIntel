@@ -30,10 +30,18 @@ export default function RegisterPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    // If the user data is loaded and the user object has been populated...
     if (!isUserLoading && user) {
-      router.push("/dashboard");
+      // And if the display name is present, the profile is updated, so we can redirect.
+      if(user.displayName) {
+        toast({
+          title: "Account Created!",
+          description: "Redirecting to your dashboard.",
+        });
+        router.push("/dashboard");
+      }
     }
-  }, [user, isUserLoading, router]);
+  }, [user, isUserLoading, router, toast]);
 
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,7 +59,7 @@ export default function RegisterPage() {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40 p-4">
         <LoaderCircle className="h-12 w-12 animate-spin text-primary" />
-        <p className="mt-4 text-muted-foreground">Loading...</p>
+        <p className="mt-4 text-muted-foreground">Finalizing setup...</p>
       </div>
     );
   }
