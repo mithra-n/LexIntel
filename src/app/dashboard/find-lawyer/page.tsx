@@ -14,6 +14,20 @@ import { useToast } from "@/hooks/use-toast";
 
 const mapImage = placeholderImages.placeholderImages.find(p => p.id === 'map-placeholder');
 
+// Haversine distance function to calculate distance between two lat/lon points
+const getDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+    const R = 6371; // Radius of the earth in km
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c; // Distance in km
+};
+
+
 export default function FindLawyerPage() {
     const { toast } = useToast();
     const [location, setLocation] = useState("Mumbai, MH");
@@ -52,12 +66,35 @@ export default function FindLawyerPage() {
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (position) => {
-                    const simulatedLocation = "Chennai, TN";
-                    toast({
-                        title: "Location Found!",
-                        description: `Showing lawyers near ${simulatedLocation}.`
+                    const { latitude, longitude } = position.coords;
+
+                    // Find the closest lawyer based on Haversine distance
+                    let closestLawyer: Lawyer | null = null;
+                    let minDistance = Infinity;
+
+                    lawyers.forEach(lawyer => {
+                        const distance = getDistance(latitude, longitude, lawyer.lat, lawyer.lon);
+                        if (distance < minDistance) {
+                            minDistance = distance;
+                            closestLawyer = lawyer;
+                        }
                     });
-                    setLocation(simulatedLocation);
+                    
+                    if (closestLawyer) {
+                        const newLocation = closestLawyer.location;
+                        toast({
+                            title: "Location Found!",
+                            description: `Showing lawyers near ${newLocation}.`
+                        });
+                        setLocation(newLocation);
+                    } else {
+                         toast({
+                            variant: "destructive",
+                            title: "No lawyers found",
+                            description: "We couldn't find any lawyers in our database."
+                        });
+                    }
+                    
                     setLoadingLocation(false);
                 },
                 (error) => {
@@ -68,7 +105,8 @@ export default function FindLawyerPage() {
                         description: "Please ensure location services are enabled and try again."
                     });
                     setLoadingLocation(false);
-                }
+                },
+                { enableHighAccuracy: true }
             );
         } else {
             toast({
@@ -137,7 +175,7 @@ export default function FindLawyerPage() {
                             </div>
                         )
                     }) : (
-                        <p className="text-sm text-muted-foreground text-center">No lawyers found for your current location.</p>
+                        <p className="text-sm text-muted-foreground text-center">No lawyers found for your current location or search term.</p>
                     )}
                 </div>
             </CardContent>

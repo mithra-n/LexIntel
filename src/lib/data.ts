@@ -97,12 +97,15 @@ export type Lawyer = {
     location: string;
     avatarId: string;
     rating: number;
+    lat: number;
+    lon: number;
 }
 
 export const lawyers: Lawyer[] = [
-    { id: "1", name: "Anjali Sharma", specialty: "Family Law", location: "Mumbai, MH", avatarId: "lawyer-1", rating: 4.9 },
-    { id: "2", name: "Rohan Gupta", specialty: "Corporate Law", location: "Delhi, DL", avatarId: "lawyer-2", rating: 4.8 },
-    { id: "3", name: "Priya Singh", specialty: "Criminal Defense", location: "Bengaluru, KA", avatarId: "lawyer-3", rating: 4.9 },
-    { id: "4", name: "Vikram Reddy", specialty: "Real Estate Law", location: "Hyderabad, TS", avatarId: "lawyer-4", rating: 4.7 },
-    { id: "5", name: "Suresh Kumar", specialty: "Cyber Law", location: "Chennai, TN", avatarId: "lawyer-2", rating: 4.8 },
+    { id: "1", name: "Anjali Sharma", specialty: "Family Law", location: "Mumbai, MH", avatarId: "lawyer-1", rating: 4.9, lat: 19.0760, lon: 72.8777 },
+    { id: "2", name: "Rohan Gupta", specialty: "Corporate Law", location: "Delhi, DL", avatarId: "lawyer-2", rating: 4.8, lat: 28.7041, lon: 77.1025 },
+    { id: "3", name: "Priya Singh", specialty: "Criminal Defense", location: "Bengaluru, KA", avatarId: "lawyer-3", rating: 4.9, lat: 12.9716, lon: 77.5946 },
+    { id: "4", name: "Vikram Reddy", specialty: "Real Estate Law", location: "Hyderabad, TS", avatarId: "lawyer-4", rating: 4.7, lat: 17.3850, lon: 78.4867 },
+    { id: "5", name: "Suresh Kumar", specialty: "Cyber Law", location: "Chennai, TN", avatarId: "lawyer-2", rating: 4.8, lat: 13.0827, lon: 80.2707 },
+    { id: "6", name: "Kavitha Nair", specialty: "Intellectual Property", location: "Coimbatore, TN", avatarId: "lawyer-1", rating: 4.9, lat: 11.0168, lon: 76.9558 },
 ];
