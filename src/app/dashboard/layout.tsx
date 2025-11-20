@@ -50,7 +50,11 @@ export default function DashboardLayout({
       .filter(item => item.href !== '/dashboard') // Exclude dashboard from prefix matching
       .find(item => pathname.startsWith(item.href));
 
-    return activeItem ? activeItem.label : 'Dashboard';
+    if (activeItem) return activeItem.label;
+
+    if (pathname.startsWith('/dashboard/contact')) return 'Contact Lawyer';
+    
+    return 'Dashboard';
   }
 
   return (

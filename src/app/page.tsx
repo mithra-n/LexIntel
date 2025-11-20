@@ -54,29 +54,8 @@ export default function LandingPage() {
         </div>
       </header>
       <main className="flex-1">
-        <section className="container grid items-center gap-6 pb-8 pt-6 md:py-10">
-          <div className="flex max-w-[980px] flex-col items-start gap-2">
-            <h1 className="text-3xl font-extrabold leading-tight tracking-tighter md:text-5xl lg:text-6xl font-headline">
-              Simplify Your Legal Journey with{" "}
-              <span className="text-primary">LexIntel</span>
-            </h1>
-            <p className="max-w-[700px] text-lg text-muted-foreground">
-              Your all-in-one platform for legal information, document drafting,
-              and staying up-to-date with case law.
-            </p>
-          </div>
-          <div className="flex gap-4">
-            <Button asChild size="lg">
-              <Link href="/dashboard">
-                Explore Dashboard <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
-          </div>
-        </section>
-
-        <section className="container py-12">
+        <section className="relative w-full h-[50vh] min-h-[300px] md:min-h-[400px]">
           {heroImage && (
-            <div className="relative h-[300px] w-full overflow-hidden rounded-lg md:h-[500px]">
               <Image
                 src={heroImage.imageUrl}
                 alt={heroImage.description}
@@ -85,9 +64,27 @@ export default function LandingPage() {
                 data-ai-hint={heroImage.imageHint}
                 priority
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
-            </div>
           )}
+          <div className="absolute inset-0 bg-black/50" />
+          <div className="relative container h-full grid items-center">
+            <div className="flex max-w-[980px] flex-col items-start gap-2 text-white">
+              <h1 className="text-3xl font-extrabold leading-tight tracking-tighter md:text-5xl lg:text-6xl font-headline">
+                Simplify Your Legal Journey with{" "}
+                <span className="text-primary">LexIntel</span>
+              </h1>
+              <p className="max-w-[700px] text-lg text-slate-200">
+                Your all-in-one platform for legal information, document drafting,
+                and staying up-to-date with case law.
+              </p>
+               <div className="flex gap-4 mt-4">
+                  <Button asChild size="lg">
+                    <Link href="/dashboard">
+                      Explore Dashboard <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                  </Button>
+                </div>
+            </div>
+          </div>
         </section>
 
         <section className="container py-16">
@@ -101,7 +98,7 @@ export default function LandingPage() {
           </div>
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {features.map((feature) => (
-              <Card key={feature.title} className="text-center">
+              <Card key={feature.title} className="text-center hover:border-primary transition-colors">
                 <CardHeader>
                   <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
                     <feature.icon className="h-8 w-8" />

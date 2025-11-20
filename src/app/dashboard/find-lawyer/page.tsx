@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -27,13 +28,14 @@ export default function FindLawyerPage() {
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (position) => {
-                    // In a real app, you'd use a reverse geocoding API
-                    // For now, we'll just simulate a location change
+                    // In a real app, you'd use a reverse geocoding API to get the city from coordinates.
+                    // For this demo, we'll simulate finding a location in Tamil Nadu as requested.
+                    const simulatedLocation = "Chennai, TN";
                     toast({
                         title: "Location Found!",
-                        description: "Displaying lawyers near you."
+                        description: `Showing lawyers near ${simulatedLocation}.`
                     });
-                    setLocation("Your Location");
+                    setLocation(simulatedLocation);
                     setLoadingLocation(false);
                 },
                 (error) => {
@@ -41,7 +43,7 @@ export default function FindLawyerPage() {
                     toast({
                         variant: "destructive",
                         title: "Could not get location",
-                        description: "Please ensure location services are enabled."
+                        description: "Please ensure location services are enabled and try again."
                     });
                     setLoadingLocation(false);
                 }
@@ -97,7 +99,9 @@ export default function FindLawyerPage() {
                                         <Star className="h-4 w-4 fill-accent text-accent" /> {lawyer.rating}
                                     </div>
                                 </div>
-                                <Button variant="outline">Contact</Button>
+                                <Button variant="outline" asChild>
+                                  <Link href={`/dashboard/contact/${lawyer.id}`}>Contact</Link>
+                                </Button>
                             </div>
                         )
                     })}

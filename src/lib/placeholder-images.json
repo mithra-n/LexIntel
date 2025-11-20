@@ -2,9 +2,9 @@
   "placeholderImages": [
     {
       "id": "landing-hero",
-      "description": "A modern and professional legal setting.",
-      "imageUrl": "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxsZWdhbHxlbnwwfHx8fDE3NjM2MzE3ODV8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "legal gavel"
+      "description": "A law book and a gavel on a desk.",
+      "imageUrl": "https://images.unsplash.com/photo-1589216532372-1c2a36790049?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxsYXclMjBib29rfGVufDB8fHx8MTc2MzkzMDk2M3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "law book"
     },
     {
       "id": "user-avatar",
