@@ -13,11 +13,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/logo";
-import { useAuth } from "@/firebase";
+import { useAuth, useUser } from "@/firebase";
 import { initiateEmailSignIn } from "@/firebase/non-blocking-login";
 import { useState, useEffect } from "react";
-import { useUser } from "@/firebase";
 import { useToast } from "@/hooks/use-toast";
+import { LoaderCircle } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -26,8 +26,10 @@ export default function LoginPage() {
   const { toast } = useToast();
   const [email, setEmail] = useState("eagle@lexintel.com");
   const [password, setPassword] = useState("password");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    // If the user data is loaded and the user object exists, redirect.
     if (!isUserLoading && user) {
       router.push("/dashboard");
     }
@@ -36,12 +38,26 @@ export default function LoginPage() {
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     if (!auth) return;
+
+    setIsSubmitting(true);
     initiateEmailSignIn(auth, email, password);
     toast({
       title: "Logging In...",
       description: "Please wait while we log you in.",
     });
+
+    // Note: Redirection is now handled by the useEffect hook,
+    // which listens for auth state changes.
   };
+
+  // Show a loading state for the whole page while the initial auth check is happening.
+  if (isUserLoading) {
+    return (
+       <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40 p-4">
+        <LoaderCircle className="h-12 w-12 animate-spin text-primary" />
+       </div>
+    )
+  }
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40 p-4">
@@ -67,6 +83,7 @@ export default function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  disabled={isSubmitting}
                 />
               </div>
               <div className="grid gap-2">
@@ -85,12 +102,13 @@ export default function LoginPage() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  disabled={isSubmitting}
                 />
               </div>
-              <Button type="submit" className="w-full" disabled={isUserLoading}>
-                {isUserLoading ? 'Logging in...' : 'Login'}
+              <Button type="submit" className="w-full" disabled={isSubmitting}>
+                {isSubmitting ? <LoaderCircle className="animate-spin" /> : 'Login'}
               </Button>
-              <Button variant="outline" className="w-full">
+              <Button variant="outline" className="w-full" disabled={isSubmitting}>
                 Login with Google
               </Button>
             </div>

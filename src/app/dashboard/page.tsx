@@ -3,6 +3,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Gavel, FileText, Users, Newspaper, ArrowRight } from 'lucide-react';
 import { newsUpdates } from '@/lib/data';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 
 const featureCards = [
   {
@@ -67,12 +68,20 @@ export default function DashboardPage() {
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {newsUpdates.slice(0, 2).map((update) => (
-              <div key={update.id} className="p-4 border rounded-lg hover:bg-muted/50">
-                <p className="text-sm text-muted-foreground">{new Date(update.date).toLocaleDateString()}</p>
-                <h3 className="font-semibold">{update.title}</h3>
-                <p className="text-sm text-muted-foreground mt-1">{update.summary}</p>
-              </div>
+            {newsUpdates.slice(0, 3).map((update) => (
+               <Link href={`/dashboard/updates/${update.id}`} key={update.id} className="block group">
+                <div className="p-4 border rounded-lg hover:bg-muted/50 transition-colors">
+                  <div className="flex justify-between items-start mb-2">
+                    <Badge variant="secondary">{update.category}</Badge>
+                    <p className="text-sm text-muted-foreground">{new Date(update.date).toLocaleDateString()}</p>
+                  </div>
+                  <h3 className="font-semibold text-lg group-hover:text-primary transition-colors">{update.title}</h3>
+                  <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{update.summary}</p>
+                   <div className="flex items-center justify-end text-sm font-medium text-primary opacity-0 group-hover:opacity-100 transition-opacity mt-2">
+                      Read More <ArrowRight className="ml-1 h-4 w-4" />
+                   </div>
+                </div>
+              </Link>
             ))}
           </div>
         </CardContent>

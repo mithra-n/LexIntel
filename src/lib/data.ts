@@ -55,6 +55,7 @@ export type NewsUpdate = {
   id: string;
   title: string;
   summary: string;
+  content: string;
   date: string;
   category: string;
 };
@@ -62,33 +63,38 @@ export type NewsUpdate = {
 export const newsUpdates: NewsUpdate[] = [
   {
     id: "1",
-    title: "Supreme Court Rules on Digital Privacy Case",
-    summary: "In a landmark decision, the Supreme Court has expanded digital privacy rights for citizens, affecting how tech companies handle user data.",
-    date: "2024-07-28",
-    category: "Constitutional Law",
+    title: "Supreme Court Upholds Environmental Protection Act Provisions",
+    summary: "In a significant ruling, the Supreme Court has upheld key provisions of the Environmental Protection Act, reinforcing the powers of regulatory bodies to enforce pollution control measures. The decision is seen as a major victory for environmental advocates.",
+    content: "The case, which consolidated several petitions from industrial groups, challenged the authority of the Central Pollution Control Board (CPCB) to issue direct closure orders to non-compliant factories. The Court's bench, led by the Chief Justice, affirmed that such powers are essential for the 'preservation of a clean and healthy environment for future generations.' The ruling clarifies the procedural requirements for such orders, mandating a 'post-decisional hearing' but rejecting the argument for a mandatory 'pre-decisional hearing' which, the court noted, could 'frustrate the very purpose of the Act.'",
+    date: "2024-08-15",
+    category: "Environmental Law",
   },
   {
     id: "2",
-    title: "New E-Filing System Launched for High Courts",
-    summary: "The Ministry of Law and Justice has rolled out a new unified e-filing system aimed at streamlining the litigation process in all high courts.",
-    date: "2024-07-27",
-    category: "Legal Tech",
+    title: "Parliament Passes New Digital Personal Data Protection Act, 2024",
+    summary: "The Indian Parliament has officially passed the new Digital Personal Data Protection Act (DPDP Act), 2024, introducing a comprehensive legal framework for data privacy in the country. Businesses are now scrambling to ensure compliance.",
+    content: "The DPDP Act, 2024 introduces several new concepts, including the roles of 'Data Fiduciary' and 'Data Principal', and establishes a Data Protection Board of India for enforcement and adjudication. Key requirements for organizations include obtaining explicit consent for data processing, implementing 'reasonable security safeguards,' and reporting data breaches within a stipulated timeframe. Penalties for non-compliance are substantial, reaching up to ₹250 crore. Legal experts advise all businesses handling personal data of Indian citizens to conduct immediate compliance audits.",
+    date: "2024-08-12",
+    category: "Data Privacy",
   },
   {
     id: "3",
-    title: "Corporate Tax Laws Amended",
-    summary: "The Parliament has passed a new bill to amend corporate tax laws, introducing new compliance requirements for multinational corporations.",
-    date: "2024-07-25",
-    category: "Tax Law",
+    title: "High Court Clarifies 'Work for Hire' Doctrine in AI-Generated Content",
+    summary: "The Delhi High Court has issued a clarifying judgment on the 'work for hire' doctrine in the context of content created using generative artificial intelligence, setting a precedent for copyright ownership in the creative tech industry.",
+    content: "In the case of 'Creative Labs Pvt. Ltd. vs. AI Art Inc.', the court ruled that AI-generated work can be considered 'work made for hire' only if a clear contractual agreement exists that explicitly assigns copyright to the user or commissioning party. In the absence of such a contract, the Court suggested that the copyright might not subsist at all, or could be attributed to the developer of the AI model, depending on the specifics of the AI's operation and terms of service. This ruling underscores the critical importance of well-drafted contracts in the AI and media sectors.",
+    date: "2024-08-10",
+    category: "IP Law",
   },
   {
     id: "4",
-    title: "Intellectual Property Rights for AI-generated Art Debated",
-    summary: "A high-profile case has brought the issue of copyright and ownership of AI-generated creative works to the forefront of legal debate.",
-    date: "2024-07-22",
-    category: "IP Law",
+    title: "Insolvency and Bankruptcy Code (Amendment) Bill Introduced",
+    summary: "A new amendment to the Insolvency and Bankruptcy Code (IBC) has been introduced, aiming to streamline the resolution process for startups and MSMEs with a pre-packaged insolvency resolution framework.",
+    content: "The proposed amendment seeks to reduce the time and costs associated with the corporate insolvency resolution process (CIRP) for smaller enterprises. The 'pre-pack' model allows for a resolution plan to be negotiated between the debtor and its creditors prior to the formal initiation of insolvency proceedings. This is expected to provide a faster, more efficient, and less disruptive path to resolving financial distress for small businesses, which are critical to the Indian economy.",
+    date: "2024-08-05",
+    category: "Corporate Law",
   },
 ];
+
 
 export type Lawyer = {
     id: string;
