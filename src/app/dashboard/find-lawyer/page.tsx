@@ -2,15 +2,19 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Search, MapPin, Star, LoaderCircle } from "lucide-react";
-import { lawyers, Lawyer } from "@/lib/data";
+import { Lawyer } from "@/lib/data";
 import placeholderImages from "@/lib/placeholder-images.json";
 import { useToast } from "@/hooks/use-toast";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection, query, where } from "firebase/firestore";
+import { Skeleton } from "@/components/ui/skeleton";
+
 
 const mapImage = placeholderImages.placeholderImages.find(p => p.id === 'map-placeholder');
 
@@ -35,12 +39,24 @@ export default function FindLawyerPage() {
     const [displayedLawyers, setDisplayedLawyers] = useState<Lawyer[]>([]);
     const [searchTerm, setSearchTerm] = useState("");
 
+    const firestore = useFirestore();
+
+    const lawyersQuery = useMemoFirebase(
+      () => (firestore ? collection(firestore, 'lawyers') : null),
+      [firestore]
+    );
+    const { data: lawyers, isLoading: isLoadingLawyers } = useCollection<Lawyer>(lawyersQuery);
+
+
     useEffect(() => {
-        // Initial filter on page load
-        filterLawyers(location, searchTerm);
-    }, [location, searchTerm]);
+        if (lawyers) {
+            filterLawyers(location, searchTerm);
+        }
+    }, [location, searchTerm, lawyers]);
 
     const filterLawyers = (currentLocation: string, term: string) => {
+        if (!lawyers) return;
+        
         const city = currentLocation.split(',')[0].trim();
         let filtered = lawyers.filter(lawyer => 
             lawyer.location.toLowerCase().includes(city.toLowerCase())
@@ -62,6 +78,15 @@ export default function FindLawyerPage() {
     }
 
     const handleGetLocation = () => {
+        if (!lawyers) {
+             toast({
+                variant: "destructive",
+                title: "Lawyer data not loaded",
+                description: "Please wait a moment for the lawyer directory to load."
+            });
+            return;
+        }
+
         setLoadingLocation(true);
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
@@ -137,7 +162,7 @@ export default function FindLawyerPage() {
                 <Search className="h-4 w-4" />
             </Button>
         </form>
-         <Button onClick={handleGetLocation} disabled={loadingLocation}>
+         <Button onClick={handleGetLocation} disabled={loadingLocation || isLoadingLawyers}>
             {loadingLocation ? (
                 <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
             ) : (
@@ -152,7 +177,24 @@ export default function FindLawyerPage() {
             </CardHeader>
             <CardContent>
                 <div className="space-y-4">
-                    {displayedLawyers.length > 0 ? displayedLawyers.map(lawyer => {
+                    {isLoadingLawyers ? (
+                        <div className="space-y-4">
+                            <div className="flex items-center gap-4">
+                                <Skeleton className="h-12 w-12 rounded-full" />
+                                <div className="space-y-2 flex-1">
+                                    <Skeleton className="h-4 w-3/4" />
+                                    <Skeleton className="h-4 w-1/2" />
+                                </div>
+                            </div>
+                             <div className="flex items-center gap-4">
+                                <Skeleton className="h-12 w-12 rounded-full" />
+                                <div className="space-y-2 flex-1">
+                                    <Skeleton className="h-4 w-3/4" />
+                                    <Skeleton className="h-4 w-1/2" />
+                                </div>
+                            </div>
+                        </div>
+                    ) : displayedLawyers.length > 0 ? displayedLawyers.map(lawyer => {
                         const avatar = getLawyerAvatar(lawyer.avatarId);
                         return (
                             <div key={lawyer.id} className="flex items-center gap-4">
