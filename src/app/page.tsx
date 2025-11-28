@@ -23,7 +23,7 @@ export default function LandingPage() {
                 <Link href="/login">Login</Link>
               </Button>
               <Button asChild>
-                <Link href="/dashboard">Get Started</Link>
+                <Link href="https://lexInteldocs.vercel.app" target="_blank" rel="noopener noreferrer">Get Started</Link>
               </Button>
             </nav>
           </div>
@@ -54,7 +54,7 @@ export default function LandingPage() {
               </p>
                <div className="flex gap-4 mt-4">
                   <Button asChild size="lg">
-                    <Link href="/dashboard">
+                    <Link href="https://lexInteldocs.vercel.app" target="_blank" rel="noopener noreferrer">
                       Explore Dashboard <ArrowRight className="ml-2 h-4 w-4" />
                     </Link>
                   </Button>
